@@ -1,0 +1,52 @@
+[package]
+name = "mana-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "mana-vision"
+path = "src/main.rs"
+
+[dependencies]
+mana-core = { path = "../mana-core" }
+mana-models = { path = "../mana-models" }
+mana-engine = { path = "../mana-engine" }
+mana-io = { path = "../mana-io" }
+mana-viz = { path = "../mana-viz" }
+mana-bus = { path = "../mana-bus", optional = true }
+mana-pulse = { path = "../mana-pulse", optional = true }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+ctrlc = "3"
+
+[features]
+default = ["pulse-bus", "bus-detections"]
+pulse = ["mana-engine/pulse"]
+pulse-bus = ["mana-engine/pulse-bus", "pulse", "dep:mana-bus", "dep:mana-pulse"]
+bus = ["mana-engine/bus"]
+bus-detections = ["mana-engine/bus-detections", "bus"]
+bus-poses = ["mana-engine/bus-poses", "bus"]
+bus-segments = ["mana-engine/bus-segments", "bus"]
+bus-frames = ["mana-engine/bus-frames"]
+bus-crops = ["mana-engine/bus-crops"]
+bus-entities = ["mana-engine/bus-entities", "bus"]
+
+# -----------------------------------------------------------------------
+# Vendor convenience groups — pass through to mana-engine
+# -----------------------------------------------------------------------
+
+gpu-intel  = ["mana-engine/vendor-intel"]
+gpu-nvidia = ["mana-engine/vendor-nvidia"]
+
+# -----------------------------------------------------------------------
+# Source & backend passthrough
+# -----------------------------------------------------------------------
+
+source-rtsp = ["mana-engine/source-rtsp"]
+source-rtsp-vaapi = ["mana-engine/source-rtsp-vaapi"]
+backend-onnx = ["mana-engine/backend-onnx"]
+video = ["mana-engine/video"]
+video-vaapi = ["mana-engine/video-vaapi"]

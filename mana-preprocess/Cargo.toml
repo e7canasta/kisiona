@@ -1,0 +1,11 @@
+[package]
+name = "mana-preprocess"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mana-core = { path = "../mana-core" }
+mana-geometry = { path = "../mana-geometry" }
+image = "0.25"
+rayon = "1"

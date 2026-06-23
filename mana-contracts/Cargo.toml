@@ -1,0 +1,16 @@
+[package]
+name = "mana-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Variable / heavy payload types. Opt-in because they pre-allocate large
+# SHM slots on the transport side.
+frames = []
+crops = []
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+thiserror = "2"

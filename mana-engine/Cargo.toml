@@ -1,0 +1,117 @@
+[package]
+name = "mana-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mana-core = { path = "../mana-core" }
+mana-models = { path = "../mana-models" }
+mana-io = { path = "../mana-io" }
+mana-preprocess = { path = "../mana-preprocess" }
+mana-postprocess = { path = "../mana-postprocess" }
+mana-viz = { path = "../mana-viz" }
+mana-image = { path = "../mana-image" }
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+tracing = "0.1"
+ort = { version = "2.0.0-rc.2", optional = true }
+ndarray = { version = "0.17", optional = true }
+metrics = { version = "0.24", optional = true }
+metrics-exporter-prometheus = { version = "0.17", optional = true, default-features = false, features = ["http-listener"] }
+mana-bus = { path = "../mana-bus", optional = true }
+mana-pulse = { path = "../mana-pulse", optional = true }
+
+# Tracking & signal-conditioning primitives (leaf crate, #![no_std])
+mana-signal = { path = "../../../mana-brain/crates/mana-signal" }
+
+[dev-dependencies]
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+mana-geometry = { path = "../mana-geometry" }
+mana-preprocess = { path = "../mana-preprocess" }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+ndarray = "0.17"
+
+[features]
+default = []
+
+# -----------------------------------------------------------------------
+# Source implementations — feature-gated by hardware / protocol support
+# -----------------------------------------------------------------------
+
+# video-rs (software decode, CPU). Legacy compatibility alias.
+video = ["video-software"]
+
+# Video sources
+video-software = ["mana-io/video"]                # ffmpeg-next via video-rs (CPU decode)
+video-vaapi   = ["video", "mana-io/video-vaapi"]  # Intel VA-API hardware decode via video-rs
+source-rtsp   = ["mana-io/source-rtsp"]           # RTSP cameras via retina + ffmpeg CPU decode
+source-rtsp-vaapi = ["source-rtsp", "mana-io/source-rtsp-vaapi"]  # RTSP + Intel VA-API decode
+# video-nvdec   = []                              # NVIDIA NVDEC hardware decode   (TODO)
+
+# -----------------------------------------------------------------------
+# Inference backend implementations
+# -----------------------------------------------------------------------
+
+backend-onnx = ["dep:ort", "dep:ndarray"]       # ONNX Runtime (cross-vendor) via ort 2.x
+
+# -----------------------------------------------------------------------
+# Observability
+# -----------------------------------------------------------------------
+
+metrics      = ["dep:metrics"]                                       # emit per-stage histograms + counters
+metrics-prom = ["metrics", "dep:metrics-exporter-prometheus"]        # + Prometheus HTTP exporter
+
+# In-process PLC-style observability (mana-pulse) + ROS-like IPC bus.
+pulse           = ["dep:mana-pulse"]                                 # embedded sliding-window metrics
+pulse-bus       = ["pulse", "mana-pulse/bus", "dep:mana-bus"]        # publish snapshots over iceoryx2
+pulse-http      = ["pulse", "mana-pulse/http"]                       # GET /state JSON debug
+bus             = ["dep:mana-bus"]                                   # raw mana-bus access
+bus-detections  = ["bus"]                                            # publish DetectionMsg per frame
+bus-poses       = ["bus"]                                            # publish PoseMsg per frame
+bus-segments    = ["bus"]                                            # publish SegmentMsg per frame
+bus-frames      = ["bus", "mana-bus/frames"]                         # publish raw RGB8 FrameMsg (HEAVY)
+bus-crops       = ["bus", "mana-bus/crops"]                          # publish per-detection 224x224 CropBatchMsg
+bus-entities    = ["bus", "dep:ndarray"]                               # publish TrackedEntityMsg carrier signal (needs ndarray for branch keypoint merge)
+
+# -----------------------------------------------------------------------
+# Vendor convenience groups (enable everything for a given platform)
+# -----------------------------------------------------------------------
+
+vendor-intel  = ["video-vaapi"]
+vendor-nvidia = ["backend-onnx"]                 # + video-nvdec (TODO)
+vendor-amd    = ["backend-onnx"]                 # ONNX + ROCm
+
+[[example]]
+name = "run_toml"
+path = "examples/run_toml.rs"
+required-features = ["video"]
+
+[[example]]
+name = "run_onnx_toml"
+path = "examples/run_onnx_toml.rs"
+required-features = ["backend-onnx"]
+
+[[example]]
+name = "segment_single"
+path = "examples/segment_single.rs"
+
+[[example]]
+name = "pose_single"
+path = "examples/pose_single.rs"
+
+[[example]]
+name = "video_file"
+path = "examples/video_file.rs"
+required-features = ["video"]
+
+[[example]]
+name = "batch_directory"
+path = "examples/batch_directory.rs"
+
+[[example]]
+name = "verify_mask_pipeline"
+path = "examples/verify_mask_pipeline.rs"

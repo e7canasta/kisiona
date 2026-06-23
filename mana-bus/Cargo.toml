@@ -1,0 +1,36 @@
+[package]
+name = "mana-bus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Variable / heavy payload types. Opt-in because they pre-allocate large SHM
+# slots; forwarded to the contracts crate that owns the payload definitions.
+frames = ["mana-contracts/frames"]
+crops = ["mana-contracts/crops"]
+
+[dependencies]
+mana-contracts = { path = "../mana-contracts" }
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+iceoryx2 = "0.5"
+thiserror = "2"
+tracing = "0.1"
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+criterion = "0.5"
+
+[[example]]
+name = "echo"
+path = "examples/echo.rs"
+
+[[example]]
+name = "discover"
+path = "examples/discover.rs"
+
+[[bench]]
+name = "seam_roundtrip"
+harness = false

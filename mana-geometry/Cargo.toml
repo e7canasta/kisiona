@@ -1,0 +1,8 @@
+[package]
+name = "mana-geometry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mana-core = { path = "../mana-core" }

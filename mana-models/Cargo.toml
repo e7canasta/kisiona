@@ -1,0 +1,33 @@
+[package]
+name = "mana-models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[example]]
+name = "list_models"
+path = "examples/list_models.rs"
+
+[[example]]
+name = "infer_dry"
+path = "examples/infer_dry.rs"
+
+[[example]]
+name = "predict"
+path = "examples/predict.rs"
+
+[dependencies]
+mana-core = { path = "../mana-core", features = ["yaml"] }
+openvino = "0.11.0" 
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+anyhow = "1"
+half = "2"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+[dev-dependencies]
+mana-preprocess = { path = "../mana-preprocess" }
+mana-postprocess = { path = "../mana-postprocess" }
+image = "0.25"
+serde_json = "1"

@@ -1,0 +1,36 @@
+[package]
+name = "mana-bus-zenoh"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# Heavy payload kinds — opt-in (bandwidth concern, see README).
+frames = ["mana-bus/frames"]
+crops  = ["mana-bus/crops"]
+
+[dependencies]
+mana-bus = { path = "../mana-bus" }
+iceoryx2 = "0.5"
+bytemuck = "1"
+zenoh = { version = "1.9", default-features = false, features = ["transport_tcp"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "2"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+tempfile = "3"
+
+[[bin]]
+name = "mana-bus-zenoh"
+path = "src/main.rs"
+
+[[example]]
+name = "echo"
+path = "examples/echo.rs"
